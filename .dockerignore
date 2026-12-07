@@ -6,7 +6,6 @@ dist-standalone
 .env
 .env.*
 !.env.example
-.npmrc
 .mcp.json
 .opencode
 openshift
