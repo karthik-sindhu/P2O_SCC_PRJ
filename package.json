@@ -1,0 +1,22 @@
+{
+  "name": "smart-consumption-control-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:standalone": "vite build --mode standalone --outDir dist-standalone",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@bosch-adux/adux-library-npm": "^1.6.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^6.22.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.2",
+    "vite": "^5.4.10"
+  }
+}

@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scc-ui
+  labels:
+    app: scc-ui
+    app.kubernetes.io/name: scc-ui
+    app.kubernetes.io/part-of: smart-consumption-control
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: scc-ui
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: scc-ui
+    spec:
+      containers:
+        - name: scc-ui
+          image: image-registry.openshift-image-registry.svc:5000/scc-ui:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: SOURCING_API_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: scc-api-secret
+                  key: SOURCING_API_HOST
+            - name: SOURCING_API_KEY_VALUE
+              valueFrom:
+                secretKeyRef:
+                  name: scc-api-secret
+                  key: SOURCING_API_KEY_VALUE
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true

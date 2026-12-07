@@ -1,0 +1,40 @@
+import { useState, useEffect } from 'react';
+import { requestService } from '../api/services/requestService';
+
+export default function useAiAnalysis(srId) {
+  const [modules, setModules] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      if (!srId) {
+        setLoading(false);
+        return;
+      }
+      try {
+        setLoading(true);
+        const result = await requestService.fetchAiAnalysis(srId);
+        if (!cancelled) {
+          setModules(result);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [srId]);
+
+  return { modules, loading, error };
+}

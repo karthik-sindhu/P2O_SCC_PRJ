@@ -1,0 +1,40 @@
+import { useState, useEffect } from 'react';
+import { sourcingService } from '../api/services/sourcingService';
+
+export default function useSourcingSummary(srId) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      if (!srId) {
+        setLoading(false);
+        return;
+      }
+      try {
+        setLoading(true);
+        const result = await sourcingService.fetchRequestSummary(srId);
+        if (!cancelled) {
+          setData(result);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [srId]);
+
+  return { ...data, loading, error };
+}

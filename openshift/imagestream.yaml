@@ -1,0 +1,10 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: scc-ui
+  labels:
+    app: scc-ui
+    app.kubernetes.io/part-of: smart-consumption-control
+spec:
+  lookupPolicy:
+    local: true

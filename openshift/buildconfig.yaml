@@ -1,0 +1,33 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: scc-ui-build
+  labels:
+    app: scc-ui
+    app.kubernetes.io/part-of: smart-consumption-control
+spec:
+  runPolicy: Serial
+  source:
+    type: Git
+    git:
+      uri: https://github.com/karthik-sindhu/P2O_SCC_PRJ.git
+      ref: main
+    secrets:
+      - secret:
+          name: npm-secret
+        destinationDir: "."
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: scc-ui:latest
+  triggers:
+    - type: ConfigChange
+    - type: ImageChange
+    - type: GitHub
+      github:
+        secretReference:
+          name: scc-ui-webhook-secret

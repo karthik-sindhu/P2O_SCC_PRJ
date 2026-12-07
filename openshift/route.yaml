@@ -1,0 +1,18 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: scc-ui
+  labels:
+    app: scc-ui
+    app.kubernetes.io/name: scc-ui
+    app.kubernetes.io/part-of: smart-consumption-control
+spec:
+  to:
+    kind: Service
+    name: scc-ui
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
