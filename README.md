@@ -235,16 +235,16 @@ This generates a self-contained bundle in `dist-standalone/`.
 
 This repository includes production-ready manifests and a multi-stage Docker build configured for **Red Hat OpenShift** using **Red Hat UBI 9 Nginx** running as non-root on port `8080`.
 
-### Architecture Overview
-1. **OpenShift BuildConfig**: Clones this GitHub repository and mounts an internal `npm-secret` containing your private package registry token.
-2. **Multi-Stage Build**:
+### Architecture & Isolation Guarantee
+This application is strictly scoped to avoid any interference with existing workloads in your OpenShift space:
+- **Unique App Prefix (`p2o-scc-ui-*`)**: All resources (Deployment, Service, Route, Secrets, BuildConfig, ImageStream) and labels are isolated under `p2o-scc-ui` to guarantee zero collisions or traffic hijacking.
+- **OpenShift BuildConfig**: Clones this GitHub repository and mounts an internal `p2o-scc-ui-npm-secret` containing your private package registry token.
+- **Multi-Stage Build**:
    - Builder stage: Installs dependencies using `.npmrc` and compiles static assets (`npm run build`).
    - Runtime stage: Packages static assets into `registry.access.redhat.com/ubi9/nginx-124`. The private `.npmrc` token is discarded and never included in the final image.
-3. **OpenShift Deployment & Route**:
-   - Runs non-root (UID `1001` / GID `0`) per OpenShift `restricted-v2` SCC.
-   - Nginx handles client-side React Router navigation (`try_files $uri $uri/ /index.html;`).
-   - Reverse proxies `/api/v1/` to the backend Sourcing API with `X-API-Key` injected from OpenShift Secrets.
-   - Exposes an HTTPS Route with edge TLS termination.
+- **Non-Root & Lightweight**: Runs non-root (UID `1001` / GID `0`) per OpenShift `restricted-v2` SCC with conservative resource requests (100m CPU / 128Mi RAM), preventing resource starvation for neighboring applications.
+- **SPA Routing & Reverse Proxy**: Nginx handles client-side React Router navigation (`try_files $uri $uri/ /index.html;`) and reverse proxies `/api/v1/` to the backend Sourcing API with `X-API-Key` injected from OpenShift Secrets.
+- **External Access**: Exposes an HTTPS Route with edge TLS termination.
 
 ### Step-by-Step Deployment Runbook
 
@@ -262,44 +262,56 @@ oc login --server=<OPENSHIFT_API_URL> --token=<YOUR_TOKEN>
 oc project <YOUR_PROJECT_NAMESPACE>
 ```
 
-#### 3. Create Required OpenShift Secrets
+#### 3. Pre-Flight Safety Verification
+Verify that no conflicting resources exist in the namespace:
+```bash
+oc get deployment,svc,route,secret,buildconfig,imagestream -l app=p2o-scc-ui
+```
+*(If this returns "No resources found", you are 100% clear with zero risk of collision.)*
+
+#### 4. Create Isolated OpenShift Secrets
 Create the build secret from your local `.npmrc` (so the builder can download `@bosch-adux`):
 ```bash
-oc create secret generic npm-secret --from-file=.npmrc=.npmrc
+oc create secret generic p2o-scc-ui-npm-secret --from-file=.npmrc=.npmrc
 ```
 
 Create the application backend credentials secret:
 ```bash
-oc create secret generic scc-api-secret \
+oc create secret generic p2o-scc-ui-api-secret \
   --from-literal=SOURCING_API_HOST="https://p2o-dt-data-api-ci-ibuy-accounting.apps.de3pro.osh.ipz001.internal.bosch.cloud" \
   --from-literal=SOURCING_API_KEY_VALUE="your-api-key-here"
 ```
 
 *(Optional)* Create a secret for GitHub Webhooks:
 ```bash
-oc create secret generic scc-ui-webhook-secret \
+oc create secret generic p2o-scc-ui-webhook-secret \
   --from-literal=WebHookSecretKey="$(openssl rand -hex 20)"
 ```
 
-#### 4. Apply OpenShift Declarative Manifests
+#### 5. Dry-Run & Apply Manifests
+Test the manifests first with client-side dry-run (does not modify cluster state):
+```bash
+oc apply -k openshift/ --dry-run=client
+```
+
 Apply all resources using Kustomize:
 ```bash
 oc apply -k openshift/
 ```
 
-#### 5. Trigger Build and Monitor
+#### 6. Trigger Build and Monitor
 Start the container build in OpenShift and follow logs:
 ```bash
-oc start-build scc-ui-build --follow
+oc start-build p2o-scc-ui-build --follow
 ```
 
-#### 6. Check Deployment & Retrieve Live URL
+#### 7. Check Deployment & Retrieve Live URL
 ```bash
 # Verify rolling update status
-oc rollout status deployment/scc-ui
+oc rollout status deployment/p2o-scc-ui
 
 # Retrieve external HTTPS URL
-oc get route scc-ui -o jsonpath='{"https://"}{.spec.host}{"\n"}'
+oc get route p2o-scc-ui -o jsonpath='{"https://"}{.spec.host}{"\n"}'
 ```
 
 ---

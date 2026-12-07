@@ -1,15 +1,15 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: scc-ui
+  name: p2o-scc-ui
   labels:
-    app: scc-ui
-    app.kubernetes.io/name: scc-ui
-    app.kubernetes.io/part-of: smart-consumption-control
+    app: p2o-scc-ui
+    app.kubernetes.io/name: p2o-scc-ui
+    app.kubernetes.io/part-of: p2o-smart-consumption-control
 spec:
   to:
     kind: Service
-    name: scc-ui
+    name: p2o-scc-ui
     weight: 100
   port:
     targetPort: http

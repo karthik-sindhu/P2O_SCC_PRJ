@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: scc-ui
+  name: p2o-scc-ui
   labels:
-    app: scc-ui
-    app.kubernetes.io/name: scc-ui
-    app.kubernetes.io/part-of: smart-consumption-control
+    app: p2o-scc-ui
+    app.kubernetes.io/name: p2o-scc-ui
+    app.kubernetes.io/part-of: p2o-smart-consumption-control
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: scc-ui
+      app: p2o-scc-ui
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -19,11 +19,13 @@ spec:
   template:
     metadata:
       labels:
-        app: scc-ui
+        app: p2o-scc-ui
+        app.kubernetes.io/name: p2o-scc-ui
+        app.kubernetes.io/part-of: p2o-smart-consumption-control
     spec:
       containers:
-        - name: scc-ui
-          image: image-registry.openshift-image-registry.svc:5000/scc-ui:latest
+        - name: p2o-scc-ui
+          image: image-registry.openshift-image-registry.svc:5000/p2o-scc-ui:latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -33,12 +35,12 @@ spec:
             - name: SOURCING_API_HOST
               valueFrom:
                 secretKeyRef:
-                  name: scc-api-secret
+                  name: p2o-scc-ui-api-secret
                   key: SOURCING_API_HOST
             - name: SOURCING_API_KEY_VALUE
               valueFrom:
                 secretKeyRef:
-                  name: scc-api-secret
+                  name: p2o-scc-ui-api-secret
                   key: SOURCING_API_KEY_VALUE
           resources:
             requests:

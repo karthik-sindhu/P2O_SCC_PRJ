@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: scc-ui
+  name: p2o-scc-ui
   labels:
-    app: scc-ui
-    app.kubernetes.io/name: scc-ui
-    app.kubernetes.io/part-of: smart-consumption-control
+    app: p2o-scc-ui
+    app.kubernetes.io/name: p2o-scc-ui
+    app.kubernetes.io/part-of: p2o-smart-consumption-control
 spec:
   ports:
     - name: http
@@ -13,5 +13,5 @@ spec:
       targetPort: 8080
       protocol: TCP
   selector:
-    app: scc-ui
+    app: p2o-scc-ui
   type: ClusterIP

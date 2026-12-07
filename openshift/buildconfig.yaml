@@ -1,10 +1,11 @@
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
-  name: scc-ui-build
+  name: p2o-scc-ui-build
   labels:
-    app: scc-ui
-    app.kubernetes.io/part-of: smart-consumption-control
+    app: p2o-scc-ui
+    app.kubernetes.io/name: p2o-scc-ui
+    app.kubernetes.io/part-of: p2o-smart-consumption-control
 spec:
   runPolicy: Serial
   source:
@@ -14,7 +15,7 @@ spec:
       ref: main
     secrets:
       - secret:
-          name: npm-secret
+          name: p2o-scc-ui-npm-secret
         destinationDir: "."
   strategy:
     type: Docker
@@ -23,11 +24,11 @@ spec:
   output:
     to:
       kind: ImageStreamTag
-      name: scc-ui:latest
+      name: p2o-scc-ui:latest
   triggers:
     - type: ConfigChange
     - type: ImageChange
     - type: GitHub
       github:
         secretReference:
-          name: scc-ui-webhook-secret
+          name: p2o-scc-ui-webhook-secret
