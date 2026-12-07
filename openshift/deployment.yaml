@@ -7,15 +7,15 @@ metadata:
     app.kubernetes.io/name: p2o-scc-ui
     app.kubernetes.io/part-of: p2o-smart-consumption-control
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: p2o-scc-ui
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+      maxSurge: 0
+      maxUnavailable: 1
   template:
     metadata:
       labels:
@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: p2o-scc-ui
-          image: image-registry.openshift-image-registry.svc:5000/p2o-scc-ui:latest
+          image: p2o-scc-ui:latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -44,11 +44,11 @@ spec:
                   key: SOURCING_API_KEY_VALUE
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 25m
+              memory: 64Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: 250m
+              memory: 256Mi
           livenessProbe:
             httpGet:
               path: /healthz
