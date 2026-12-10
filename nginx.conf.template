@@ -62,6 +62,22 @@ http {
             proxy_send_timeout 60s;
         }
 
+        # Reverse proxy to WorkOn Email Service
+        location = /api/workon/send-email {
+            proxy_pass ${WORKON_POST_URL};
+            proxy_ssl_server_name on;
+            proxy_ssl_verify off;
+            proxy_ssl_protocols TLSv1.2 TLSv1.3;
+            proxy_set_header Host $proxy_host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header Authorization "Basic ${WORKON_BASIC_AUTH}";
+            proxy_connect_timeout 30s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+        }
+
         # Cache static assets
         location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
             expires 1y;

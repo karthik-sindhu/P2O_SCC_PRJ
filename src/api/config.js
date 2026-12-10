@@ -4,6 +4,7 @@ const metaEnv = typeof import.meta !== 'undefined' && import.meta.env ? import.m
 
 export const API_BASE_URL = metaEnv.VITE_API_BASE_URL || '/api';
 export const SOURCING_API_BASE_URL = metaEnv.VITE_SOURCING_API_BASE_URL || '/api/v1/data';
+export const WORKON_EMAIL_API_URL = metaEnv.VITE_WORKON_EMAIL_API_URL || '/api/workon/send-email';
 
 export const IS_STANDALONE = metaEnv.MODE === 'standalone';
 

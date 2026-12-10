@@ -10,6 +10,7 @@ const questionOptions = [
 
 export default function QuestionnaireForm({ questions, srId, srTitle, technicalContactEmail, technicalContactName, onSend }) {
   const [additionalQuestion, setAdditionalQuestion] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const [selectedQuestions, setSelectedQuestions] = useState(() =>
     questionOptions.map((_, i) => i)
   );
@@ -24,9 +25,15 @@ export default function QuestionnaireForm({ questions, srId, srTitle, technicalC
     );
   };
 
-  const handleSend = () => {
-    onSend?.(selectedQuestions, additionalQuestion);
-    setAdditionalQuestion('');
+  const handleSend = async () => {
+    if (isSending) return;
+    setIsSending(true);
+    try {
+      await onSend?.(selectedQuestions, additionalQuestion);
+      setAdditionalQuestion('');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const labelStyle = {
@@ -115,8 +122,8 @@ export default function QuestionnaireForm({ questions, srId, srTitle, technicalC
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-        <Button mode="primary" onClick={handleSend}>
-          Send e-mail with form
+        <Button mode="primary" onClick={handleSend} disabled={isSending}>
+          {isSending ? 'Sending e-mail…' : 'Send e-mail with form'}
         </Button>
       </div>
     </div>

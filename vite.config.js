@@ -15,10 +15,45 @@ export default defineConfig(({ mode }) => {
   const apiKeyName = env.SOURCING_API_KEY_NAME || 'X-API-Key';
   const apiKeyValue = env.SOURCING_API_KEY_VALUE || '';
 
+  const workonPostUrl = env.WORKON_POST_URL || '';
+  const workonUsername = env.WORKON_USERNAME || '';
+  const workonPassword = env.WORKON_PASSWORD || '';
+  const workonAuthHeader =
+    workonUsername || workonPassword
+      ? `Basic ${Buffer.from(`${workonUsername}:${workonPassword}`).toString('base64')}`
+      : '';
+
+  let workonProxy = {};
+  if (workonPostUrl) {
+    try {
+      const parsedWorkon = new URL(workonPostUrl);
+      workonProxy = {
+        '/api/workon/send-email': {
+          target: parsedWorkon.origin,
+          changeOrigin: true,
+          secure: false,
+          agent: proxyAgent,
+          rewrite: () => `${parsedWorkon.pathname}${parsedWorkon.search}`,
+          headers: workonAuthHeader ? { Authorization: workonAuthHeader } : {},
+          configure: (proxy) => {
+            if (workonAuthHeader) {
+              proxy.on('proxyReq', (proxyReq) => {
+                proxyReq.setHeader('Authorization', workonAuthHeader);
+              });
+            }
+          },
+        },
+      };
+    } catch {
+      // Ignore malformed WORKON_POST_URL in dev
+    }
+  }
+
   return {
     base: mode === 'standalone' ? './' : '/',
     server: {
       proxy: {
+        ...workonProxy,
         '/api/v1': {
           target: sourcingHost,
           changeOrigin: true,

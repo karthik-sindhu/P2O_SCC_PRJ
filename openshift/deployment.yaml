@@ -42,6 +42,24 @@ spec:
                 secretKeyRef:
                   name: p2o-scc-ui-api-secret
                   key: SOURCING_API_KEY_VALUE
+            - name: WORKON_POST_URL
+              valueFrom:
+                secretKeyRef:
+                  name: p2o-scc-ui-api-secret
+                  key: WORKON_POST_URL
+                  optional: true
+            - name: WORKON_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: p2o-scc-ui-api-secret
+                  key: WORKON_USERNAME
+                  optional: true
+            - name: WORKON_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: p2o-scc-ui-api-secret
+                  key: WORKON_PASSWORD
+                  optional: true
           resources:
             requests:
               cpu: 25m

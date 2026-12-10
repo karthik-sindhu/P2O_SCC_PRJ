@@ -13,7 +13,7 @@ import DecisionDialog from './components/DecisionDialog';
 import ConversationLogTab from './components/ConversationLogTab';
 import ToastNotification from './components/ToastNotification';
 import InvalidIdScreen from './components/InvalidIdScreen';
-import { questionnaireService } from './api/services/requestService';
+import { workonEmailService } from './api/services/workonEmailService';
 import useSriId from './hooks/useSriId';
 import useRequestData from './hooks/useRequestData';
 import useChecks from './hooks/useChecks';
@@ -89,44 +89,29 @@ export default function App() {
   }, [isValid, srId]);
 
   const handleQuestionnaireSend = useCallback(async (selectedQs, additionalQ) => {
-    const questionsToSelect = questions || defaultQuestions;
-    const selectedQuestionsList = selectedQs
-      ? selectedQs.map(i => questionsToSelect[i]).filter(Boolean)
-      : questionsToSelect;
-
-    if (additionalQ) {
-      selectedQuestionsList.push(additionalQ);
-    }
-
-    const techContactParts = requestData?.technicalContact?.split(' (') || [];
-    const contactName = techContactParts[0] || 'Technical Contact';
-    const contactDepartment = techContactParts[1]?.replace(')', '') || '';
-    const recipientEmail = requestData?.technicalContactEmail || '';
-
-    if (!recipientEmail) {
-      setNotification({ type: 'error', message: 'Technical contact email not available.' });
-      return;
-    }
-
     try {
-      const result = await questionnaireService.sendQuestionnaire(
-        srId,
-        recipientEmail,
-        selectedQuestionsList,
-        additionalQ,
-        null
-      );
+      await workonEmailService.sendInfoMail();
 
       setNotification({
         type: 'success',
-        message: result.success
-          ? `Questionnaire sent to ${contactName}. The request is now awaiting a response.`
-          : `Questionnaire sent to ${contactName}. The request is now awaiting a response.`,
+        message: 'Email notification sent via WorkOn service.',
       });
+
+      setConversationEvents(prev => [
+        ...prev,
+        {
+          time: formatDateTime(new Date()),
+          description: 'WorkOn email notification sent with questionnaire form.',
+          icon: 'ui-ic-mail',
+        },
+      ]);
     } catch (err) {
-      setNotification({ type: 'error', message: `Failed to send questionnaire: ${err.message}` });
+      setNotification({
+        type: 'error',
+        message: `Failed to send email notification: ${err.message}`,
+      });
     }
-  }, [srId, questions, requestData]);
+  }, []);
 
   const handleDecisionSubmit = useCallback((justification) => {
     const config = decisionConfig[decisionDialogType];
