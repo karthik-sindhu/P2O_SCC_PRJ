@@ -2,7 +2,7 @@ import React from 'react';
 import { Icon } from '@bosch-adux/adux-library-npm';
 import QuestionnaireForm from './QuestionnaireForm';
 
-export default function DecisionPanel({ srId, srTitle, decision, recommendation, onReturn, onApprove, onReject, questions, technicalContactEmail, technicalContactName, onSend }) {
+export default function DecisionPanel({ srId, requestNumber, srTitle, decision, recommendation, onReturn, onApprove, onReject, questions, technicalContactEmail, technicalContactName, onSend }) {
   if (decision) {
     return (
       <div className="scc-panel" style={{ background: decision.type === 'approved' ? '#f0fdf4' : decision.type === 'rejected' ? '#fef2f2' : '#fffbeb' }}>
@@ -51,6 +51,7 @@ export default function DecisionPanel({ srId, srTitle, decision, recommendation,
             <QuestionnaireForm
               questions={questions}
               srId={srId}
+              requestNumber={requestNumber}
               srTitle={srTitle}
               onSend={onSend}
               technicalContactEmail={technicalContactEmail}

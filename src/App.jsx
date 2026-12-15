@@ -88,9 +88,38 @@ export default function App() {
     setConversationEvents(initialEvents);
   }, [isValid, srId]);
 
-  const handleQuestionnaireSend = useCallback(async (selectedQs, additionalQ) => {
+  const requestNumber = requestData?.breadcrumbItem || srId;
+
+  const handleQuestionnaireSend = useCallback(async (selectedQs = [], additionalQ = '') => {
     try {
-      await workonEmailService.sendInfoMail({ requestId: srId });
+      const srTitle = requestData?.title || '';
+      const referenceText = srTitle ? `${requestNumber} — ${srTitle}` : requestNumber;
+      const subject = `SCC: ${referenceText}`;
+
+      const introSections = [
+        `Please review and respond to the following technical clarification questions for sourcing request ${referenceText}:`,
+      ];
+
+      if (selectedQs.length > 0) {
+        const numberedQuestions = selectedQs
+          .map((q, idx) => `${idx + 1}. ${q}`)
+          .join('\n');
+        introSections.push(`Questions for Technical Contact:\n${numberedQuestions}`);
+      }
+
+      const trimmedAdditional = typeof additionalQ === 'string' ? additionalQ.trim() : '';
+      if (trimmedAdditional) {
+        introSections.push(`Additional Question:\n${trimmedAdditional}`);
+      }
+
+      const introText = introSections.join('\n\n');
+
+      await workonEmailService.sendInfoMail({
+        requestId: requestNumber,
+        emailSubject: subject,
+        templateSubject: subject,
+        introText,
+      });
 
       setNotification({
         type: 'success',
@@ -111,7 +140,7 @@ export default function App() {
         message: `Failed to send email notification: ${err.message}`,
       });
     }
-  }, [srId]);
+  }, [requestNumber, requestData?.title]);
 
   const handleDecisionSubmit = useCallback((justification) => {
     const config = decisionConfig[decisionDialogType];
@@ -232,6 +261,7 @@ export default function App() {
                 {activeTab === 3 && (
                   <DecisionPanel
                     srId={srId}
+                    requestNumber={requestNumber}
                     srTitle={requestData?.title || ''}
                     decision={decision}
                     recommendation={supplierAnalyticsData?.recommendation}

@@ -58,12 +58,18 @@ function buildPayload(payloadOrOptions) {
 
   const requestId = payloadOrOptions?.requestId;
   const systemName = payloadOrOptions?.systemName || 'P2O_SCC';
+  const emailSubject = payloadOrOptions?.emailSubject;
+  const templateSubject = payloadOrOptions?.templateSubject;
+  const introText = payloadOrOptions?.introText;
 
   return {
     request: DEFAULT_WORKON_EMAIL_PAYLOAD.request.map((item) => ({
       ...item,
       systemName,
       ...(requestId ? { requestId: String(requestId) } : {}),
+      ...(emailSubject ? { emailSubject } : {}),
+      ...(templateSubject ? { templateSubject } : {}),
+      ...(introText ? { introText } : {}),
     })),
   };
 }

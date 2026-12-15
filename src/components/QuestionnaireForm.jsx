@@ -8,7 +8,7 @@ const questionOptions = [
   'Are the Bamberg and Homburg demands technically identical and therefore bundleable?',
 ];
 
-export default function QuestionnaireForm({ questions, srId, srTitle, technicalContactEmail, technicalContactName, onSend }) {
+export default function QuestionnaireForm({ questions, srId, requestNumber, srTitle, technicalContactEmail, technicalContactName, onSend }) {
   const [additionalQuestion, setAdditionalQuestion] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [selectedQuestions, setSelectedQuestions] = useState(() =>
@@ -16,6 +16,7 @@ export default function QuestionnaireForm({ questions, srId, srTitle, technicalC
   );
 
   const displayedQuestions = questions || questionOptions;
+  const referenceId = requestNumber || srId;
 
   const toggleQuestion = (index) => {
     setSelectedQuestions(prev =>
@@ -29,7 +30,10 @@ export default function QuestionnaireForm({ questions, srId, srTitle, technicalC
     if (isSending) return;
     setIsSending(true);
     try {
-      await onSend?.(selectedQuestions, additionalQuestion);
+      const selectedQuestionTexts = displayedQuestions.filter((_, i) =>
+        selectedQuestions.includes(i)
+      );
+      await onSend?.(selectedQuestionTexts, additionalQuestion.trim());
       setAdditionalQuestion('');
     } finally {
       setIsSending(false);
@@ -64,7 +68,7 @@ export default function QuestionnaireForm({ questions, srId, srTitle, technicalC
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
         <span style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--scc-muted)', fontWeight: 700 }}>Reference:</span>
-        <span style={{ fontSize: 14, color: 'var(--scc-foreground)' }}>{srId}{srTitle ? ` — ${srTitle}` : ' N/A'}</span>
+        <span style={{ fontSize: 14, color: 'var(--scc-foreground)' }}>{referenceId}{srTitle ? ` — ${srTitle}` : ''}</span>
       </div>
 
       <div>
