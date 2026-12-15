@@ -47,6 +47,13 @@ const mockAnswers = [
 
 const aiReassessmentText = 'Re-qualification risk drops from eight to two weeks and the coating is not functionally required. A limited three-bidder tender plus de-specification is now realistic; estimated savings rise to 12–15% (approximately 68 k EUR).';
 
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function formatDateTime(date) {
   const day = String(date.getDate()).padStart(2, '0');
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -97,22 +104,23 @@ export default function App() {
       const subject = `SCC: ${referenceText}`;
 
       const introSections = [
-        `Please review and respond to the following technical clarification questions for sourcing request ${referenceText}:`,
+        `Please review and respond to the following technical clarification questions for sourcing request ${escapeHtml(referenceText)}:`,
       ];
 
       if (selectedQs.length > 0) {
         const numberedQuestions = selectedQs
-          .map((q, idx) => `${idx + 1}. ${q}`)
-          .join('\n');
-        introSections.push(`Questions for Technical Contact:\n${numberedQuestions}`);
+          .map((q, idx) => `${idx + 1}. ${escapeHtml(q)}`)
+          .join('<br/>');
+        introSections.push(`<b>Questions for Technical Contact:</b><br/>${numberedQuestions}`);
       }
 
       const trimmedAdditional = typeof additionalQ === 'string' ? additionalQ.trim() : '';
       if (trimmedAdditional) {
-        introSections.push(`Additional Question:\n${trimmedAdditional}`);
+        const formattedAdditional = escapeHtml(trimmedAdditional).replace(/\r?\n/g, '<br/>');
+        introSections.push(`<b>Additional Question:</b><br/>${formattedAdditional}`);
       }
 
-      const introText = introSections.join('\n\n');
+      const introText = introSections.join('<br/><br/>');
 
       await workonEmailService.sendInfoMail({
         requestId: requestNumber,
