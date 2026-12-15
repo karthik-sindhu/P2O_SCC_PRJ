@@ -90,7 +90,7 @@ export default function App() {
 
   const handleQuestionnaireSend = useCallback(async (selectedQs, additionalQ) => {
     try {
-      await workonEmailService.sendInfoMail();
+      await workonEmailService.sendInfoMail({ requestId: srId });
 
       setNotification({
         type: 'success',
@@ -111,7 +111,7 @@ export default function App() {
         message: `Failed to send email notification: ${err.message}`,
       });
     }
-  }, []);
+  }, [srId]);
 
   const handleDecisionSubmit = useCallback((justification) => {
     const config = decisionConfig[decisionDialogType];

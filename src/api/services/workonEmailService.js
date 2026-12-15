@@ -3,6 +3,8 @@ import { USE_MOCK, WORKON_EMAIL_API_URL } from '../config.js';
 export const DEFAULT_WORKON_EMAIL_PAYLOAD = {
   request: [
     {
+      requestId: 'P2O_SCC_REQUEST',
+      systemName: 'P2O_SCC',
       directActions: [],
       usefulLinks: [],
       preName: 'Karthik',
@@ -29,8 +31,47 @@ export const DEFAULT_WORKON_EMAIL_PAYLOAD = {
   ],
 };
 
+function extractWorkonErrorDetail(responseData) {
+  if (Array.isArray(responseData)) {
+    const messages = responseData
+      .flatMap((item) => (Array.isArray(item?.errors) ? item.errors : []))
+      .map((err) => {
+        const msg = err?.errorMessage || err?.message || '';
+        return err?.fieldName ? `${err.fieldName}: ${msg}` : msg;
+      })
+      .filter(Boolean);
+    if (messages.length > 0) return messages.join('; ');
+  }
+  if (responseData && typeof responseData === 'object') {
+    return responseData.message || responseData.error || '';
+  }
+  if (typeof responseData === 'string') {
+    return responseData.trim();
+  }
+  return '';
+}
+
+function buildPayload(payloadOrOptions) {
+  if (payloadOrOptions && Array.isArray(payloadOrOptions.request)) {
+    return payloadOrOptions;
+  }
+
+  const requestId = payloadOrOptions?.requestId;
+  const systemName = payloadOrOptions?.systemName || 'P2O_SCC';
+
+  return {
+    request: DEFAULT_WORKON_EMAIL_PAYLOAD.request.map((item) => ({
+      ...item,
+      systemName,
+      ...(requestId ? { requestId: String(requestId) } : {}),
+    })),
+  };
+}
+
 export const workonEmailService = {
-  async sendInfoMail(payload = DEFAULT_WORKON_EMAIL_PAYLOAD) {
+  async sendInfoMail(payloadOrOptions) {
+    const payload = buildPayload(payloadOrOptions);
+
     if (USE_MOCK) {
       console.log('[MOCK] Sending WorkOn email notification:', payload);
       return { success: true, mocked: true };
@@ -51,10 +92,7 @@ export const workonEmailService = {
       : await res.text().catch(() => '');
 
     if (!res.ok) {
-      const detail =
-        (responseData && typeof responseData === 'object'
-          ? responseData.message || responseData.error
-          : responseData) || `HTTP ${res.status}`;
+      const detail = extractWorkonErrorDetail(responseData) || `HTTP ${res.status}`;
       throw new Error(`WorkOn email request failed (${res.status}): ${detail}`);
     }
 
